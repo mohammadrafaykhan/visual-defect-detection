@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Visual defect detection: training on good parts and serving</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <style>
+      .zone { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .train { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; }
+      .file { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.5; }
+      .serve { fill: #ecfdf5; stroke: #059669; stroke-width: 1.5; }
+      .title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+      .text { font-size: 12.5px; fill: #334155; }
+      .zone-label { font-size: 13px; font-weight: 600; fill: #475569; }
+      .line { stroke: #334155; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <rect x="20" y="20" width="1160" height="150" rx="12" class="zone"/>
+  <text x="36" y="44" class="zone-label">Training, on good parts only</text>
+  <rect x="40" y="56" width="200" height="96" rx="8" class="train"/>
+  <text x="54" y="82" class="title">Good photos</text>
+  <text x="54" y="106" class="text">724 to learn from</text>
+  <text x="54" y="125" class="text">181 held out</text>
+  <rect x="270" y="56" width="200" height="96" rx="8" class="train"/>
+  <text x="284" y="82" class="title">Crop</text>
+  <text x="284" y="106" class="text">locate the board</text>
+  <text x="284" y="125" class="text">window of constant size</text>
+  <rect x="500" y="56" width="200" height="96" rx="8" class="train"/>
+  <text x="514" y="82" class="title">Patch features</text>
+  <text x="514" y="106" class="text">pretrained ResNet-18</text>
+  <text x="514" y="125" class="text">56 × 56 patches per photo</text>
+  <rect x="730" y="56" width="200" height="96" rx="8" class="train"/>
+  <text x="744" y="82" class="title">Memory bank</text>
+  <text x="744" y="106" class="text">2,000 patches that cover</text>
+  <text x="744" y="125" class="text">all of the good ones</text>
+  <rect x="960" y="56" width="200" height="96" rx="8" class="train"/>
+  <text x="974" y="82" class="title">Calibration</text>
+  <text x="974" y="106" class="text">threshold from held-out parts</text>
+  <text x="974" y="125" class="text">INT8 activation ranges</text>
+  <rect x="20" y="205" width="1160" height="150" rx="12" class="zone"/>
+  <text x="36" y="229" class="zone-label">Model folder, every file checked against its card</text>
+  <rect x="270" y="241" width="200" height="96" rx="8" class="file"/>
+  <text x="284" y="267" class="title">model.onnx</text>
+  <text x="284" y="291" class="text">backbone, search, heatmap</text>
+  <text x="284" y="310" class="text">14.2 MB, float</text>
+  <rect x="500" y="241" width="200" height="96" rx="8" class="file"/>
+  <text x="514" y="267" class="title">model-int8.onnx</text>
+  <text x="514" y="291" class="text">backbone in INT8</text>
+  <text x="514" y="310" class="text">6.0 MB</text>
+  <rect x="730" y="241" width="200" height="96" rx="8" class="file"/>
+  <text x="744" y="267" class="title">card.json</text>
+  <text x="744" y="291" class="text">settings, thresholds</text>
+  <text x="744" y="310" class="text">SHA-256 of each file</text>
+  <rect x="20" y="390" width="1160" height="150" rx="12" class="zone"/>
+  <text x="36" y="414" class="zone-label">Serving, without PyTorch</text>
+  <rect x="40" y="426" width="200" height="96" rx="8" class="serve"/>
+  <text x="54" y="452" class="title">Photo</text>
+  <text x="54" y="476" class="text">JPEG or PNG</text>
+  <text x="54" y="495" class="text">POST /inspect</text>
+  <rect x="270" y="426" width="200" height="96" rx="8" class="serve"/>
+  <text x="284" y="452" class="title">Crop</text>
+  <text x="284" y="476" class="text">same code as training</text>
+  <text x="284" y="495" class="text"></text>
+  <rect x="500" y="426" width="200" height="96" rx="8" class="serve"/>
+  <text x="514" y="452" class="title">Engine</text>
+  <text x="514" y="476" class="text">ONNX Runtime</text>
+  <text x="514" y="495" class="text">or OpenVINO</text>
+  <rect x="730" y="426" width="200" height="96" rx="8" class="serve"/>
+  <text x="744" y="452" class="title">Decision</text>
+  <text x="744" y="476" class="text">highest patch distance</text>
+  <text x="744" y="495" class="text">against the threshold</text>
+  <rect x="960" y="426" width="200" height="96" rx="8" class="serve"/>
+  <text x="974" y="452" class="title">Answer</text>
+  <text x="974" y="476" class="text">reject or accept</text>
+  <text x="974" y="495" class="text">with a heatmap</text>
+  <path d="M240,104 H267" class="line"/>
+  <path d="M470,104 H497" class="line"/>
+  <path d="M700,104 H727" class="line"/>
+  <path d="M930,104 H957" class="line"/>
+  <path d="M240,474 H267" class="line"/>
+  <path d="M470,474 H497" class="line"/>
+  <path d="M700,474 H727" class="line"/>
+  <path d="M930,474 H957" class="line"/>
+  <path d="M1060,152 V289 H933" class="line"/>
+  <path d="M600,337 V423" class="line"/>
+</svg>

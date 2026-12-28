@@ -1,0 +1,4 @@
+*
+!requirements-serve.txt
+!defects/*.py
+!defects/page.html

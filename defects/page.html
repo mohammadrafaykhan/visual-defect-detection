@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual defect detection</title>
+<style>
+  :root { --ink: #16211c; --soft: #56645d; --line: #cfd8d2; --paper: #f4f6f3; --card: #fff; --good: #12693f; --bad: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+  p { margin: 8px 0 24px; color: var(--soft); max-width: 62ch; }
+  label.drop { display: block; padding: 24px; border: 2px dashed var(--line); border-radius: 8px; background: var(--card); text-align: center; cursor: pointer; }
+  label.drop:hover, label.drop.over, label.drop:focus-within { border-color: var(--ink); }
+  input[type=file] { position: absolute; opacity: 0; pointer-events: none; }
+  #result { margin-top: 24px; }
+  .verdict { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; margin-bottom: 12px; }
+  .verdict strong { font-size: 24px; }
+  .good strong { color: var(--good); } .bad strong { color: var(--bad); }
+  .verdict span { color: var(--soft); font-variant-numeric: tabular-nums; }
+  .photo { position: relative; line-height: 0; border-radius: 8px; overflow: hidden; background: #222; }
+  .photo img { width: 100%; }
+  #heat, #frame { position: absolute; width: auto; }
+  #frame { border: 1px solid rgb(255 255 255 / .7); }
+  .toggle { display: inline-block; margin-top: 12px; }
+  #status { margin-top: 16px; min-height: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Visual defect detection</h1>
+  <p>The model has only ever seen good <span id="category">parts</span>. It marks anything that does not look like one. Photos are inspected in memory and not stored.</p>
+  <label class="drop" id="drop">Drop a JPEG or PNG here, or choose a photo
+    <input type="file" id="file" accept="image/jpeg,image/png">
+  </label>
+  <div id="status" role="status"></div>
+  <section id="result" hidden>
+    <div class="verdict" id="verdict"><strong id="answer"></strong><span id="score"></span><span id="time"></span></div>
+    <div class="photo"><img id="photo" alt="Inspected photo"><div id="frame"></div><img id="heat" alt="Heatmap of suspicious areas"></div>
+    <label class="toggle"><input type="checkbox" id="show" checked> Show heatmap</label>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let latest = 0, url = null;
+  fetch("/health").then((r) => r.json()).then((h) => { $("category").textContent = h.category + " parts"; }).catch(() => {});
+
+  async function inspect(file) {
+    const turn = ++latest;
+    $("status").textContent = "Inspecting…";
+    try {
+      const response = await fetch("/inspect", { method: "POST", body: file });
+      const data = await response.json();
+      if (turn !== latest) return;
+      if (!response.ok) throw new Error(data.detail);
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(file);
+      $("photo").src = url;
+      $("heat").src = "data:image/png;base64," + data.heatmapPng;
+      const [left, top, right, bottom] = data.box, [width, height] = data.imageSize;
+      for (const id of ["heat", "frame"]) Object.assign($(id).style, {
+        left: 100 * left / width + "%", top: 100 * top / height + "%",
+        width: 100 * (right - left) / width + "%", height: 100 * (bottom - top) / height + "%",
+      });
+      $("verdict").className = "verdict " + (data.defective ? "bad" : "good");
+      $("answer").textContent = data.defective ? "Defect found" : "No defect found";
+      $("score").textContent = `Score ${data.score.toFixed(2)}, rejected above ${data.threshold.toFixed(2)}`;
+      $("time").textContent = `${Math.round(data.milliseconds)} ms`;
+      $("result").hidden = false;
+      $("status").textContent = "";
+    } catch (error) {
+      if (turn !== latest) return;
+      $("result").hidden = true;
+      $("status").textContent = "Could not inspect this file: " + error.message;
+    }
+  }
+  $("file").addEventListener("change", (e) => { if (e.target.files[0]) inspect(e.target.files[0]); e.target.value = ""; });
+  $("show").addEventListener("change", (e) => { $("heat").hidden = !e.target.checked; });
+  for (const type of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(type, (e) => {
+    e.preventDefault();
+    $("drop").classList.toggle("over", type === "dragover");
+    if (type === "drop" && e.dataTransfer.files[0]) inspect(e.dataTransfer.files[0]);
+  });
+</script>
+</body>
+</html>
