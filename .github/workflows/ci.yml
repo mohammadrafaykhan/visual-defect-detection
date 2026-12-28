@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
+      - name: Show the CPU, which decides the numeric paths the engines take
+        run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx512_bf16|avx512_vnni|avx_vnni|amx_bf16'
+
       - name: Lint
         run: ruff check .
 

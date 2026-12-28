@@ -54,7 +54,10 @@ class Inspector:
         if name == "openvino":
             import openvino
 
-            settings = {"PERFORMANCE_HINT": "LATENCY"} | ({"INFERENCE_NUM_THREADS": threads} if threads else {})
+            # CPUs with bf16 support would otherwise round distances and shift scores off their threshold.
+            settings = {"PERFORMANCE_HINT": "LATENCY", "INFERENCE_PRECISION_HINT": "f32"} | (
+                {"INFERENCE_NUM_THREADS": threads} if threads else {}
+            )
             compiled = openvino.Core().compile_model(str(path), "CPU", settings)
 
             def run(image: np.ndarray) -> tuple[float, np.ndarray]:

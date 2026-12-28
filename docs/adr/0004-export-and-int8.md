@@ -15,6 +15,8 @@ PyTorch takes 145 ms per photo on the target laptop CPU and is a large dependenc
 - **Quantise only the backbone to INT8.** The distance search decides the score and stays in float.
 - **Use 7-bit weights** (`reduce_range`). CPUs without VNNI instructions add INT8 products in 16
   bits, and full-range weights overflow them.
+- **Pin OpenVINO's float precision to 32 bits.** Its default depends on the CPU, and a threshold must
+  mean the same on every machine.
 - **Calibrate a separate threshold for each model file,** because quantisation shifts the scores.
 
 | INT8 weights | Synthetic AUROC | Test AUROC | Missed of 100 |
